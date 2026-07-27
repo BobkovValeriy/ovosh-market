@@ -1,0 +1,17 @@
+services:
+  ovosh-market:
+    build:
+      context: .
+      args:
+        VITE_ADMIN_PATH: ${VITE_ADMIN_PATH:-/tihaya-kladochka}
+    container_name: ovosh-market
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - ovosh_storage:/app/storage
+
+volumes:
+  ovosh_storage:
