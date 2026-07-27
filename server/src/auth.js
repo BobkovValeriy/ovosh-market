@@ -86,7 +86,7 @@ export function clearSessionCookie(res) {
 
 export function requireAdmin(req, res, next) {
   if (!isValidSession(req)) {
-    return res.status(401).json({ error: 'Требуется вход в админку' });
+    return res.status(401).json({ error: 'Потрібен вхід до адмінпанелі' });
   }
   next();
 }

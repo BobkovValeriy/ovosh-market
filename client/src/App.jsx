@@ -31,15 +31,15 @@ import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 const ADMIN_PATH = import.meta.env.VITE_ADMIN_PATH || '/tihaya-kladochka';
 
 const emptySettings = {
-  shopName: 'Овощная лавка',
-  subtitle: 'Свежие овощи каждый день',
-  heroText: 'Выбирайте товары и заказывайте звонком или в Telegram.',
+  shopName: 'Овочева крамниця',
+  subtitle: 'Свіжі овочі щодня',
+  heroText: 'Обирайте товари та замовляйте телефоном або в Telegram.',
   phone: '',
   telegram: '',
   address: '',
   latitude: 50.4501,
   longitude: 30.5234,
-  deliveryText: 'Самовывоз и доставка по договорённости',
+  deliveryText: 'Самовивіз і доставка за домовленістю',
   currency: '₴'
 };
 
@@ -63,7 +63,7 @@ function api(path, options = {}) {
       : { 'Content-Type': 'application/json', ...(options.headers || {}) }
   }).then(async (response) => {
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || 'Ошибка запроса');
+    if (!response.ok) throw new Error(payload.error || 'Помилка запиту');
     return payload;
   });
 }
@@ -81,23 +81,23 @@ function telegramUrl(value) {
 
 function formatPrice(value, currency = '₴') {
   const amount = Number(value || 0);
-  return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(amount)} ${currency}`;
+  return `${new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 }).format(amount)} ${currency}`;
 }
 
 function vegetableEmoji(name = '') {
   const value = name.toLowerCase();
-  if (value.includes('помид') || value.includes('томат')) return '🍅';
-  if (value.includes('огур')) return '🥒';
-  if (value.includes('карто')) return '🥔';
+  if (value.includes('помід') || value.includes('помид') || value.includes('томат')) return '🍅';
+  if (value.includes('огір') || value.includes('огур')) return '🥒';
+  if (value.includes('картоп') || value.includes('карто')) return '🥔';
   if (value.includes('морк')) return '🥕';
-  if (value.includes('перец')) return '🫑';
+  if (value.includes('перець') || value.includes('перец')) return '🫑';
   if (value.includes('баклаж')) return '🍆';
-  if (value.includes('лук')) return '🧅';
+  if (value.includes('цибул') || value.includes('лук')) return '🧅';
   if (value.includes('капуст')) return '🥬';
-  if (value.includes('чеснок')) return '🧄';
-  if (value.includes('кукуруз')) return '🌽';
+  if (value.includes('часник') || value.includes('чеснок')) return '🧄';
+  if (value.includes('кукуруд') || value.includes('кукуруз')) return '🌽';
   if (value.includes('гриб')) return '🍄';
-  if (value.includes('яблок')) return '🍎';
+  if (value.includes('яблук') || value.includes('яблок')) return '🍎';
   return '🥦';
 }
 
@@ -105,12 +105,12 @@ function Logo({ compact = false }) {
   return (
     <div className={`logo ${compact ? 'logo--compact' : ''}`}>
       <span className="logo__mark"><Leaf size={compact ? 18 : 23} /></span>
-      <span>Овощная лавка</span>
+      <span>Овочева крамниця</span>
     </div>
   );
 }
 
-function LoadingScreen({ label = 'Загружаем витрину…' }) {
+function LoadingScreen({ label = 'Завантажуємо вітрину…' }) {
   return (
     <div className="loading-screen">
       <LoaderCircle className="spin" size={34} />
@@ -123,7 +123,7 @@ function EmptyImage({ name, compact = false }) {
   return (
     <div className={`empty-image ${compact ? 'empty-image--compact' : ''}`}>
       <span>{vegetableEmoji(name)}</span>
-      {!compact && <small>Фото можно добавить позже</small>}
+      {!compact && <small>Фото можна додати пізніше</small>}
     </div>
   );
 }
@@ -137,11 +137,11 @@ function ProductCard({ product, currency, quantity, onAdd, onDecrease }) {
         ) : (
           <EmptyImage name={product.name} />
         )}
-        <span className="product-card__badge">В наличии</span>
+        <span className="product-card__badge">В наявності</span>
       </div>
       <div className="product-card__body">
         <div>
-          <p className="eyebrow">{product.variety || 'Свежий урожай'}</p>
+          <p className="eyebrow">{product.variety || 'Свіжий урожай'}</p>
           <h3>{product.name}</h3>
           {product.description && <p className="product-card__description">{product.description}</p>}
         </div>
@@ -151,14 +151,14 @@ function ProductCard({ product, currency, quantity, onAdd, onDecrease }) {
             <span>за {product.unit}</span>
           </div>
           {quantity > 0 ? (
-            <div className="quantity-control" aria-label={`Количество ${product.name}`}>
-              <button onClick={() => onDecrease(product.id)} aria-label="Уменьшить количество"><Minus size={17} /></button>
+            <div className="quantity-control" aria-label={`Кількість ${product.name}`}>
+              <button onClick={() => onDecrease(product.id)} aria-label="Зменшити кількість"><Minus size={17} /></button>
               <span>{quantity}</span>
-              <button onClick={() => onAdd(product.id)} aria-label="Увеличить количество"><Plus size={17} /></button>
+              <button onClick={() => onAdd(product.id)} aria-label="Збільшити кількість"><Plus size={17} /></button>
             </div>
           ) : (
             <button className="button button--primary button--small" onClick={() => onAdd(product.id)}>
-              <ShoppingBasket size={17} /> Добавить
+              <ShoppingBasket size={17} /> Додати
             </button>
           )}
         </div>
@@ -199,8 +199,8 @@ function MapBlock({ settings }) {
       <div className="map-card__info">
         <span className="icon-box"><MapPin size={20} /></span>
         <div>
-          <strong>Где нас найти</strong>
-          <p>{settings.address || 'Адрес будет указан позже'}</p>
+          <strong>Де нас знайти</strong>
+          <p>{settings.address || 'Адресу буде вказано пізніше'}</p>
         </div>
       </div>
     </div>
@@ -215,23 +215,23 @@ function CartDrawer({ open, onClose, items, settings, onAdd, onDecrease, onClear
       `• ${product.name}${product.variety ? ` (${product.variety})` : ''} — ${quantity} ${product.unit} × ${formatPrice(product.price, settings.currency)}`
     );
     return [
-      `Здравствуйте! Хочу заказать в «${settings.shopName}»:`,
+      `Вітаю! Хочу замовити в «${settings.shopName}»:`,
       '',
       ...rows,
       '',
-      `Итого: ${formatPrice(total, settings.currency)}`,
+      `Разом: ${formatPrice(total, settings.currency)}`,
       '',
-      'Подскажите, пожалуйста, по наличию и получению заказа.'
+      'Підкажіть, будь ласка, щодо наявності та отримання замовлення.'
     ].join('\n');
   }, [items, settings, total]);
 
   async function copyOrder() {
     try {
       await navigator.clipboard.writeText(orderText);
-      showToast('Текст заказа скопирован');
+      showToast('Текст замовлення скопійовано');
       return true;
     } catch {
-      showToast('Не удалось скопировать. Выделите текст вручную.');
+      showToast('Не вдалося скопіювати. Виділіть текст вручну.');
       return false;
     }
   }
@@ -248,17 +248,17 @@ function CartDrawer({ open, onClose, items, settings, onAdd, onDecrease, onClear
       <aside className={`cart-drawer ${open ? 'is-open' : ''}`} aria-hidden={!open}>
         <div className="cart-drawer__header">
           <div>
-            <p className="eyebrow">Ваш заказ</p>
-            <h2>Корзина</h2>
+            <p className="eyebrow">Ваше замовлення</p>
+            <h2>Кошик</h2>
           </div>
-          <button className="icon-button" onClick={onClose} aria-label="Закрыть корзину"><X /></button>
+          <button className="icon-button" onClick={onClose} aria-label="Закрити кошик"><X /></button>
         </div>
 
         {items.length === 0 ? (
           <div className="cart-empty">
             <ShoppingBasket size={44} />
-            <h3>Корзина пока пустая</h3>
-            <p>Добавьте овощи с витрины, а затем отправьте список продавцу.</p>
+            <h3>Кошик поки порожній</h3>
+            <p>Додайте овочі з вітрини, а потім надішліть список продавцю.</p>
           </div>
         ) : (
           <>
@@ -274,9 +274,9 @@ function CartDrawer({ open, onClose, items, settings, onAdd, onDecrease, onClear
                     <small>{formatPrice(product.price, settings.currency)} / {product.unit}</small>
                   </div>
                   <div className="quantity-control quantity-control--vertical">
-                    <button onClick={() => onAdd(product.id)} aria-label="Добавить"><Plus size={15} /></button>
+                    <button onClick={() => onAdd(product.id)} aria-label="Додати"><Plus size={15} /></button>
                     <span>{quantity}</span>
-                    <button onClick={() => onDecrease(product.id)} aria-label="Убрать"><Minus size={15} /></button>
+                    <button onClick={() => onDecrease(product.id)} aria-label="Прибрати"><Minus size={15} /></button>
                   </div>
                 </div>
               ))}
@@ -284,30 +284,30 @@ function CartDrawer({ open, onClose, items, settings, onAdd, onDecrease, onClear
 
             <div className="order-preview">
               <div className="order-preview__top">
-                <strong>Текст для сообщения</strong>
-                <button className="text-button" onClick={copyOrder}><Copy size={15} /> Копировать</button>
+                <strong>Текст повідомлення</strong>
+                <button className="text-button" onClick={copyOrder}><Copy size={15} /> Копіювати</button>
               </div>
               <pre>{orderText}</pre>
             </div>
 
             <div className="cart-drawer__footer">
               <div className="cart-total">
-                <span>Ориентировочная сумма</span>
+                <span>Орієнтовна сума</span>
                 <strong>{formatPrice(total, settings.currency)}</strong>
               </div>
               <div className="cart-actions">
                 {settings.telegram && (
                   <button className="button button--telegram" onClick={openTelegram}>
-                    <ArrowRight size={18} /> Написать в Telegram
+                    <ArrowRight size={18} /> Написати в Telegram
                   </button>
                 )}
                 {settings.phone && (
                   <a className="button button--outline" href={`tel:${normalizePhone(settings.phone)}`}>
-                    <Phone size={18} /> Позвонить
+                    <Phone size={18} /> Зателефонувати
                   </a>
                 )}
               </div>
-              <button className="text-button text-button--danger" onClick={onClear}>Очистить корзину</button>
+              <button className="text-button text-button--danger" onClick={onClear}>Очистити кошик</button>
             </div>
           </>
         )}
@@ -334,7 +334,7 @@ function HomePage() {
     api('/api/public')
       .then((payload) => {
         setData(payload);
-        document.title = payload.settings?.shopName || 'Овощная лавка';
+        document.title = payload.settings?.shopName || 'Овочева крамниця';
       })
       .catch((requestError) => setError(requestError.message));
   }, []);
@@ -350,7 +350,7 @@ function HomePage() {
   }
 
   if (error) {
-    return <div className="fatal-error"><h1>Не удалось открыть витрину</h1><p>{error}</p></div>;
+    return <div className="fatal-error"><h1>Не вдалося відкрити вітрину</h1><p>{error}</p></div>;
   }
   if (!data) return <LoadingScreen />;
 
@@ -379,11 +379,11 @@ function HomePage() {
     <div className="site-shell">
       <header className="site-header">
         <div className="container site-header__inner">
-          <a href="#top" aria-label="На главную"><Logo /></a>
+          <a href="#top" aria-label="На головну"><Logo /></a>
           <nav className={`site-nav ${mobileOpen ? 'is-open' : ''}`}>
             <a href="#catalog" onClick={() => setMobileOpen(false)}>Каталог</a>
-            <a href="#about" onClick={() => setMobileOpen(false)}>О нас</a>
-            <a href="#location" onClick={() => setMobileOpen(false)}>Где забрать</a>
+            <a href="#about" onClick={() => setMobileOpen(false)}>Про нас</a>
+            <a href="#location" onClick={() => setMobileOpen(false)}>Де забрати</a>
           </nav>
           <div className="site-header__actions">
             {settings.phone && (
@@ -393,7 +393,7 @@ function HomePage() {
             )}
             <button className="cart-button" onClick={() => setCartOpen(true)}>
               <ShoppingBasket size={19} />
-              <span>Корзина</span>
+              <span>Кошик</span>
               {cartCount > 0 && <b>{cartCount}</b>}
             </button>
             <button className="mobile-menu" onClick={() => setMobileOpen((value) => !value)} aria-label="Меню">
@@ -409,18 +409,18 @@ function HomePage() {
           <div className="hero__blob hero__blob--two" />
           <div className="container hero__grid">
             <div className="hero__content">
-              <div className="hero__label"><Sprout size={17} /> Свежий товар на витрине</div>
+              <div className="hero__label"><Sprout size={17} /> Свіжий товар на вітрині</div>
               <h1>{settings.shopName}</h1>
               <p className="hero__subtitle">{settings.subtitle}</p>
               <p className="hero__text">{settings.heroText}</p>
               <div className="hero__buttons">
-                <a className="button button--primary" href="#catalog">Смотреть овощи <ArrowRight size={18} /></a>
+                <a className="button button--primary" href="#catalog">Переглянути овочі <ArrowRight size={18} /></a>
                 {settings.phone && (
-                  <a className="button button--ghost" href={`tel:${normalizePhone(settings.phone)}`}><Phone size={18} /> Позвонить</a>
+                  <a className="button button--ghost" href={`tel:${normalizePhone(settings.phone)}`}><Phone size={18} /> Зателефонувати</a>
                 )}
               </div>
               <div className="hero__facts">
-                <div><Check size={17} /><span>Актуальные цены</span></div>
+                <div><Check size={17} /><span>Актуальні ціни</span></div>
                 <div><Clock3 size={17} /><span>{settings.deliveryText}</span></div>
               </div>
             </div>
@@ -433,8 +433,8 @@ function HomePage() {
                 <span className="veg veg--potato">🥔</span>
                 <div className="hero-basket">🧺</div>
               </div>
-              <div className="floating-card floating-card--top"><Leaf size={17} /><strong>Свежий урожай</strong></div>
-              <div className="floating-card floating-card--bottom"><MapPin size={17} /><strong>Рядом и удобно</strong></div>
+              <div className="floating-card floating-card--top"><Leaf size={17} /><strong>Свіжий урожай</strong></div>
+              <div className="floating-card floating-card--bottom"><MapPin size={17} /><strong>Поруч і зручно</strong></div>
             </div>
           </div>
         </section>
@@ -443,17 +443,17 @@ function HomePage() {
           <div className="container">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Сегодня в продаже</p>
-                <h2>Выбирайте свежие овощи</h2>
+                <p className="eyebrow">Сьогодні у продажу</p>
+                <h2>Обирайте свіжі овочі</h2>
               </div>
-              <p>Цена и наличие обновляются продавцом через закрытую админку.</p>
+              <p>Ціну та наявність оновлює продавець через закриту адмінпанель.</p>
             </div>
 
             {products.length === 0 ? (
               <div className="public-empty">
                 <PackageOpen size={48} />
-                <h3>Товары скоро появятся</h3>
-                <p>Продавец ещё наполняет витрину.</p>
+                <h3>Товари незабаром з’являться</h3>
+                <p>Продавець ще наповнює вітрину.</p>
               </div>
             ) : (
               <div className="products-grid">
@@ -477,19 +477,19 @@ function HomePage() {
             <div className="benefit-card">
               <span className="benefit-card__number">01</span>
               <Sprout size={27} />
-              <h3>Понятная витрина</h3>
-              <p>Сорт, цена, единица продажи и наличие — всё видно сразу.</p>
+              <h3>Зручна вітрина</h3>
+              <p>Сорт, ціну, одиницю продажу та наявність видно одразу.</p>
             </div>
             <div className="benefit-card">
               <span className="benefit-card__number">02</span>
               <ShoppingBasket size={27} />
-              <h3>Заказ без регистрации</h3>
-              <p>Соберите список и отправьте его продавцу в Telegram либо позвоните.</p>
+              <h3>Замовлення без реєстрації</h3>
+              <p>Складіть список і надішліть його продавцю в Telegram або зателефонуйте.</p>
             </div>
             <div className="benefit-card">
               <span className="benefit-card__number">03</span>
               <MapPin size={27} />
-              <h3>Удобный самовывоз</h3>
+              <h3>Зручний самовивіз</h3>
               <p>{settings.deliveryText}</p>
             </div>
           </div>
@@ -498,17 +498,17 @@ function HomePage() {
         <section className="section" id="location">
           <div className="container location-grid">
             <div className="location-copy">
-              <p className="eyebrow">Контакты</p>
-              <h2>Забрать заказ просто</h2>
-              <p>Согласуйте наличие и время с продавцом, после чего приезжайте по указанной точке.</p>
+              <p className="eyebrow">Контакти</p>
+              <h2>Забрати замовлення просто</h2>
+              <p>Узгодьте наявність і час із продавцем, а потім приїжджайте за вказаною адресою.</p>
               <div className="contact-list">
                 {settings.phone && (
                   <a href={`tel:${normalizePhone(settings.phone)}`}><span className="icon-box"><Phone size={19} /></span><div><small>Телефон</small><strong>{settings.phone}</strong></div></a>
                 )}
                 {settings.telegram && (
-                  <a href={telegramUrl(settings.telegram)} target="_blank" rel="noreferrer"><span className="icon-box"><ArrowRight size={19} /></span><div><small>Telegram</small><strong>Написать продавцу</strong></div></a>
+                  <a href={telegramUrl(settings.telegram)} target="_blank" rel="noreferrer"><span className="icon-box"><ArrowRight size={19} /></span><div><small>Telegram</small><strong>Написати продавцю</strong></div></a>
                 )}
-                <div><span className="icon-box"><Clock3 size={19} /></span><div><small>Получение</small><strong>{settings.deliveryText}</strong></div></div>
+                <div><span className="icon-box"><Clock3 size={19} /></span><div><small>Отримання</small><strong>{settings.deliveryText}</strong></div></div>
               </div>
             </div>
             <MapBlock settings={settings} />
@@ -518,12 +518,12 @@ function HomePage() {
         <section className="cta-section">
           <div className="container cta-card">
             <div>
-              <p className="eyebrow">Нужны овощи?</p>
-              <h2>Соберите заказ за пару минут</h2>
-              <p>Добавьте нужные позиции в корзину — сайт подготовит готовый текст сообщения.</p>
+              <p className="eyebrow">Потрібні овочі?</p>
+              <h2>Складіть замовлення за кілька хвилин</h2>
+              <p>Додайте потрібні позиції до кошика — сайт підготує готовий текст повідомлення.</p>
             </div>
             <button className="button button--light" onClick={() => setCartOpen(true)}>
-              <ShoppingBasket size={19} /> Открыть корзину {cartCount > 0 && `(${cartCount})`}
+              <ShoppingBasket size={19} /> Відкрити кошик {cartCount > 0 && `(${cartCount})`}
             </button>
           </div>
         </section>
@@ -532,7 +532,7 @@ function HomePage() {
       <footer className="site-footer">
         <div className="container site-footer__inner">
           <Logo compact />
-          <p>© {new Date().getFullYear()} {settings.shopName}. Свежие овощи рядом.</p>
+          <p>© {new Date().getFullYear()} {settings.shopName}. Свіжі овочі поруч.</p>
         </div>
       </footer>
 
@@ -579,9 +579,9 @@ function LoginPage({ onSuccess }) {
       <div className="login-card">
         <Logo />
         <div>
-          <p className="eyebrow">Закрытый раздел</p>
-          <h1>Вход в админку</h1>
-          <p>Введите пароль продавца, чтобы изменить товары и контакты.</p>
+          <p className="eyebrow">Закритий розділ</p>
+          <h1>Вхід до адмінпанелі</h1>
+          <p>Введіть пароль продавця, щоб змінити товари й контакти.</p>
         </div>
         <form onSubmit={submit}>
           <label>
@@ -591,10 +591,10 @@ function LoginPage({ onSuccess }) {
           {error && <div className="form-error">{error}</div>}
           <button className="button button--primary button--wide" disabled={loading}>
             {loading ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />}
-            Войти
+            Увійти
           </button>
         </form>
-        <a className="back-link" href="/">← Вернуться на витрину</a>
+        <a className="back-link" href="/">← Повернутися до вітрини</a>
       </div>
     </div>
   );
@@ -649,19 +649,19 @@ function ProductEditor({ product, onClose, onSaved }) {
       <div className="admin-modal">
         <div className="admin-modal__header">
           <div>
-            <p className="eyebrow">{product ? 'Редактирование' : 'Новая позиция'}</p>
-            <h2>{product ? product.name : 'Добавить товар'}</h2>
+            <p className="eyebrow">{product ? 'Редагування' : 'Нова позиція'}</p>
+            <h2>{product ? product.name : 'Додати товар'}</h2>
           </div>
           <button className="icon-button" onClick={onClose}><X /></button>
         </div>
         <form className="admin-form" onSubmit={submit}>
           <div className="image-uploader">
             <div className="image-uploader__preview">
-              {preview && !removeImage ? <img src={preview} alt="Предпросмотр" /> : <EmptyImage name={form.name} />}
+              {preview && !removeImage ? <img src={preview} alt="Попередній перегляд" /> : <EmptyImage name={form.name} />}
             </div>
             <div>
               <label className="button button--outline button--small file-button">
-                <ImagePlus size={17} /> Выбрать фото
+                <ImagePlus size={17} /> Обрати фото
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -671,29 +671,29 @@ function ProductEditor({ product, onClose, onSaved }) {
                   }}
                 />
               </label>
-              <p className="field-help">JPG, PNG или WEBP, максимум 5 МБ.</p>
+              <p className="field-help">JPG, PNG або WEBP, максимум 5 МБ.</p>
               {(preview || product?.imageUrl) && (
                 <button type="button" className="text-button text-button--danger" onClick={() => { setImage(null); setPreview(''); setRemoveImage(true); }}>
-                  <Trash2 size={15} /> Удалить фото
+                  <Trash2 size={15} /> Видалити фото
                 </button>
               )}
             </div>
           </div>
 
           <div className="form-grid">
-            <label>Название<input value={form.name} onChange={(event) => change('name', event.target.value)} placeholder="Например, помидоры" required /></label>
-            <label>Сорт<input value={form.variety || ''} onChange={(event) => change('variety', event.target.value)} placeholder="Розовые, сливка…" /></label>
-            <label className="form-grid__wide">Описание<textarea value={form.description || ''} onChange={(event) => change('description', event.target.value)} placeholder="Коротко о товаре" rows="3" /></label>
-            <label>Цена<input type="number" min="0" step="0.01" value={form.price} onChange={(event) => change('price', event.target.value)} required /></label>
-            <label>Единица<select value={form.unit} onChange={(event) => change('unit', event.target.value)}><option>кг</option><option>шт</option><option>пучок</option><option>ящик</option><option>мешок</option></select></label>
+            <label>Назва<input value={form.name} onChange={(event) => change('name', event.target.value)} placeholder="Наприклад, помідори" required /></label>
+            <label>Сорт<input value={form.variety || ''} onChange={(event) => change('variety', event.target.value)} placeholder="Рожеві, сливка…" /></label>
+            <label className="form-grid__wide">Опис<textarea value={form.description || ''} onChange={(event) => change('description', event.target.value)} placeholder="Коротко про товар" rows="3" /></label>
+            <label>Ціна<input type="number" min="0" step="0.01" value={form.price} onChange={(event) => change('price', event.target.value)} required /></label>
+            <label>Одиниця<select value={form.unit} onChange={(event) => change('unit', event.target.value)}><option>кг</option><option>шт</option><option>пучок</option><option>ящик</option><option>мішок</option></select></label>
             <label>Порядок<input type="number" value={form.sortOrder} onChange={(event) => change('sortOrder', event.target.value)} /></label>
-            <label className="switch-row"><input type="checkbox" checked={Boolean(form.available)} onChange={(event) => change('available', event.target.checked)} /><span className="switch" /><span>Показывать на витрине</span></label>
+            <label className="switch-row"><input type="checkbox" checked={Boolean(form.available)} onChange={(event) => change('available', event.target.checked)} /><span className="switch" /><span>Показувати на вітрині</span></label>
           </div>
 
           {error && <div className="form-error">{error}</div>}
           <div className="admin-modal__actions">
-            <button type="button" className="button button--ghost" onClick={onClose}>Отмена</button>
-            <button className="button button--primary" disabled={saving}>{saving ? <LoaderCircle className="spin" size={18} /> : <Save size={18} />} Сохранить</button>
+            <button type="button" className="button button--ghost" onClick={onClose}>Скасувати</button>
+            <button className="button button--primary" disabled={saving}>{saving ? <LoaderCircle className="spin" size={18} /> : <Save size={18} />} Зберегти</button>
           </div>
         </form>
       </div>
@@ -707,11 +707,11 @@ function AdminProducts({ products, currency, reload, showToast }) {
   const [deleting, setDeleting] = useState('');
 
   async function remove(product) {
-    if (!window.confirm(`Удалить «${product.name}»?`)) return;
+    if (!window.confirm(`Видалити «${product.name}»?`)) return;
     setDeleting(product.id);
     try {
       await api(`/api/admin/products/${product.id}`, { method: 'DELETE' });
-      showToast('Товар удалён');
+      showToast('Товар видалено');
       reload();
     } catch (error) {
       window.alert(error.message);
@@ -723,24 +723,24 @@ function AdminProducts({ products, currency, reload, showToast }) {
   return (
     <section className="admin-panel">
       <div className="admin-panel__heading">
-        <div><p className="eyebrow">Каталог</p><h2>Товары</h2><p>Добавляйте позиции, меняйте цену и временно скрывайте отсутствующие овощи.</p></div>
-        <button className="button button--primary" onClick={() => setCreating(true)}><CirclePlus size={18} /> Добавить товар</button>
+        <div><p className="eyebrow">Каталог</p><h2>Товари</h2><p>Додавайте позиції, змінюйте ціну та тимчасово приховуйте відсутні овочі.</p></div>
+        <button className="button button--primary" onClick={() => setCreating(true)}><CirclePlus size={18} /> Додати товар</button>
       </div>
 
       <div className="admin-products">
         {products.length === 0 ? (
-          <div className="admin-empty"><PackageOpen size={44} /><h3>Товаров пока нет</h3><p>Добавьте первую позицию на витрину.</p></div>
+          <div className="admin-empty"><PackageOpen size={44} /><h3>Товарів поки немає</h3><p>Додайте першу позицію на вітрину.</p></div>
         ) : products
           .slice()
-          .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'ru'))
+          .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'uk'))
           .map((product) => (
             <article className={`admin-product ${!product.available ? 'is-hidden' : ''}`} key={product.id}>
               <div className="admin-product__image">{product.imageUrl ? <img src={product.imageUrl} alt="" /> : <EmptyImage name={product.name} compact />}</div>
-              <div className="admin-product__main"><div className="admin-product__title"><h3>{product.name}</h3><span className={`status-pill ${product.available ? 'status-pill--active' : ''}`}>{product.available ? 'На витрине' : 'Скрыт'}</span></div><p>{product.variety || 'Без указанного сорта'}</p><small>{product.description}</small></div>
+              <div className="admin-product__main"><div className="admin-product__title"><h3>{product.name}</h3><span className={`status-pill ${product.available ? 'status-pill--active' : ''}`}>{product.available ? 'На вітрині' : 'Приховано'}</span></div><p>{product.variety || 'Без зазначеного сорту'}</p><small>{product.description}</small></div>
               <div className="admin-product__price"><strong>{formatPrice(product.price, currency)}</strong><span>за {product.unit}</span></div>
               <div className="admin-product__actions">
-                <button className="icon-button" onClick={() => setEditing(product)} title="Изменить"><Edit3 size={18} /></button>
-                <button className="icon-button icon-button--danger" disabled={deleting === product.id} onClick={() => remove(product)} title="Удалить">{deleting === product.id ? <LoaderCircle className="spin" size={18} /> : <Trash2 size={18} />}</button>
+                <button className="icon-button" onClick={() => setEditing(product)} title="Змінити"><Edit3 size={18} /></button>
+                <button className="icon-button icon-button--danger" disabled={deleting === product.id} onClick={() => remove(product)} title="Видалити">{deleting === product.id ? <LoaderCircle className="spin" size={18} /> : <Trash2 size={18} />}</button>
               </div>
             </article>
           ))}
@@ -750,7 +750,7 @@ function AdminProducts({ products, currency, reload, showToast }) {
         <ProductEditor
           product={editing}
           onClose={() => { setCreating(false); setEditing(null); }}
-          onSaved={() => { setCreating(false); setEditing(null); showToast('Товар сохранён'); reload(); }}
+          onSaved={() => { setCreating(false); setEditing(null); showToast('Товар збережено'); reload(); }}
         />
       )}
     </section>
@@ -774,7 +774,7 @@ function AdminSettings({ initial, reload, showToast }) {
     setError('');
     try {
       await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify(form) });
-      showToast('Настройки сохранены');
+      showToast('Налаштування збережено');
       reload();
     } catch (requestError) {
       setError(requestError.message);
@@ -785,40 +785,40 @@ function AdminSettings({ initial, reload, showToast }) {
 
   return (
     <section className="admin-panel">
-      <div className="admin-panel__heading"><div><p className="eyebrow">Витрина</p><h2>Настройки магазина</h2><p>Контакты, тексты и координаты метки на карте.</p></div></div>
+      <div className="admin-panel__heading"><div><p className="eyebrow">Вітрина</p><h2>Налаштування магазину</h2><p>Контакти, тексти та координати позначки на мапі.</p></div></div>
       <form className="settings-form" onSubmit={submit}>
         <div className="settings-card">
-          <h3><Store size={20} /> Название и описание</h3>
+          <h3><Store size={20} /> Назва й опис</h3>
           <div className="form-grid">
-            <label>Название магазина<input value={form.shopName} onChange={(event) => change('shopName', event.target.value)} required /></label>
-            <label>Подзаголовок<input value={form.subtitle} onChange={(event) => change('subtitle', event.target.value)} /></label>
-            <label className="form-grid__wide">Текст на первом экране<textarea rows="4" value={form.heroText} onChange={(event) => change('heroText', event.target.value)} /></label>
+            <label>Назва магазину<input value={form.shopName} onChange={(event) => change('shopName', event.target.value)} required /></label>
+            <label>Підзаголовок<input value={form.subtitle} onChange={(event) => change('subtitle', event.target.value)} /></label>
+            <label className="form-grid__wide">Текст на першому екрані<textarea rows="4" value={form.heroText} onChange={(event) => change('heroText', event.target.value)} /></label>
             <label>Валюта<input value={form.currency} onChange={(event) => change('currency', event.target.value)} placeholder="₴" /></label>
-            <label>Получение заказа<input value={form.deliveryText} onChange={(event) => change('deliveryText', event.target.value)} /></label>
+            <label>Отримання замовлення<input value={form.deliveryText} onChange={(event) => change('deliveryText', event.target.value)} /></label>
           </div>
         </div>
 
         <div className="settings-card">
-          <h3><Phone size={20} /> Контакты</h3>
+          <h3><Phone size={20} /> Контакти</h3>
           <div className="form-grid">
             <label>Телефон<input value={form.phone} onChange={(event) => change('phone', event.target.value)} placeholder="+380…" /></label>
-            <label>Telegram<input value={form.telegram} onChange={(event) => change('telegram', event.target.value)} placeholder="username или https://t.me/username" /></label>
-            <label className="form-grid__wide">Адрес<input value={form.address} onChange={(event) => change('address', event.target.value)} /></label>
+            <label>Telegram<input value={form.telegram} onChange={(event) => change('telegram', event.target.value)} placeholder="username або https://t.me/username" /></label>
+            <label className="form-grid__wide">Адреса<input value={form.address} onChange={(event) => change('address', event.target.value)} /></label>
           </div>
         </div>
 
         <div className="settings-card">
-          <h3><MapPin size={20} /> Метка на карте</h3>
-          <p className="field-help">Координаты можно взять обычным правым кликом по нужному месту на любой карте.</p>
+          <h3><MapPin size={20} /> Позначка на мапі</h3>
+          <p className="field-help">Координати можна взяти звичайним правим кліком по потрібному місцю на будь-якій мапі.</p>
           <div className="form-grid">
             <label>Широта<input type="number" step="0.000001" value={form.latitude} onChange={(event) => change('latitude', event.target.value)} /></label>
-            <label>Долгота<input type="number" step="0.000001" value={form.longitude} onChange={(event) => change('longitude', event.target.value)} /></label>
+            <label>Довгота<input type="number" step="0.000001" value={form.longitude} onChange={(event) => change('longitude', event.target.value)} /></label>
           </div>
           <div className="settings-map-preview"><MapBlock settings={form} /></div>
         </div>
 
         {error && <div className="form-error">{error}</div>}
-        <button className="button button--primary" disabled={saving}>{saving ? <LoaderCircle className="spin" size={18} /> : <Save size={18} />} Сохранить настройки</button>
+        <button className="button button--primary" disabled={saving}>{saving ? <LoaderCircle className="spin" size={18} /> : <Save size={18} />} Зберегти налаштування</button>
       </form>
     </section>
   );
@@ -853,7 +853,7 @@ function AdminPage() {
       setStore(payload);
       setError('');
     } catch (requestError) {
-      if (requestError.message.includes('вход')) setAuthenticated(false);
+      if (requestError.message.includes('вхід')) setAuthenticated(false);
       else setError(requestError.message);
     }
   }
@@ -866,27 +866,27 @@ function AdminPage() {
     setStore(null);
   }
 
-  if (authenticated === null) return <LoadingScreen label="Проверяем доступ…" />;
+  if (authenticated === null) return <LoadingScreen label="Перевіряємо доступ…" />;
   if (!authenticated) return <LoginPage onSuccess={() => { setAuthenticated(true); loadStore(); }} />;
-  if (!store) return error ? <div className="fatal-error"><h1>Ошибка админки</h1><p>{error}</p></div> : <LoadingScreen label="Загружаем товары…" />;
+  if (!store) return error ? <div className="fatal-error"><h1>Помилка адмінпанелі</h1><p>{error}</p></div> : <LoadingScreen label="Завантажуємо товари…" />;
 
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <div><Logo /><p>Управление витриной</p></div>
+        <div><Logo /><p>Керування вітриною</p></div>
         <nav>
-          <button className={tab === 'products' ? 'is-active' : ''} onClick={() => setTab('products')}><ShoppingBasket size={19} /> Товары</button>
-          <button className={tab === 'settings' ? 'is-active' : ''} onClick={() => setTab('settings')}><Settings size={19} /> Настройки</button>
+          <button className={tab === 'products' ? 'is-active' : ''} onClick={() => setTab('products')}><ShoppingBasket size={19} /> Товари</button>
+          <button className={tab === 'settings' ? 'is-active' : ''} onClick={() => setTab('settings')}><Settings size={19} /> Налаштування</button>
         </nav>
         <div className="admin-sidebar__bottom">
-          <a href="/" target="_blank" rel="noreferrer"><ArrowRight size={18} /> Открыть витрину</a>
-          <button onClick={logout}><LogOut size={18} /> Выйти</button>
+          <a href="/" target="_blank" rel="noreferrer"><ArrowRight size={18} /> Відкрити вітрину</a>
+          <button onClick={logout}><LogOut size={18} /> Вийти</button>
         </div>
       </aside>
       <main className="admin-main">
         <div className="admin-mobile-header">
           <Logo compact />
-          <select value={tab} onChange={(event) => setTab(event.target.value)}><option value="products">Товары</option><option value="settings">Настройки</option></select>
+          <select value={tab} onChange={(event) => setTab(event.target.value)}><option value="products">Товари</option><option value="settings">Налаштування</option></select>
           <button className="icon-button" onClick={logout}><LogOut size={18} /></button>
         </div>
         {tab === 'products' ? (

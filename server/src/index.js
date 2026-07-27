@@ -20,16 +20,16 @@ const port = Number(process.env.PORT || 3001);
 
 const missingSecrets = ['ADMIN_PASSWORD', 'SESSION_SECRET'].filter((name) => !process.env[name]);
 if (missingSecrets.length) {
-  const message = `Не заданы обязательные переменные: ${missingSecrets.join(', ')}`;
-  console.warn(`ВНИМАНИЕ: ${message}. Админка не будет работать, пока вы их не добавите.`);
+  const message = `Не задано обов’язкові змінні: ${missingSecrets.join(', ')}`;
+  console.warn(`УВАГА: ${message}. Адмінпанель не працюватиме, доки ви їх не додасте.`);
 }
 
 if ((process.env.ADMIN_PASSWORD || '').length > 0 && process.env.ADMIN_PASSWORD.length < 12) {
-  console.warn('ВНИМАНИЕ: ADMIN_PASSWORD короче 12 символов. Лучше задать более длинный пароль.');
+  console.warn('УВАГА: ADMIN_PASSWORD коротший за 12 символів. Краще задати довший пароль.');
 }
 
 if ((process.env.SESSION_SECRET || '').length > 0 && process.env.SESSION_SECRET.length < 32) {
-  console.warn('ВНИМАНИЕ: SESSION_SECRET короче 32 символов. Лучше заменить его случайной строкой.');
+  console.warn('УВАГА: SESSION_SECRET коротший за 32 символи. Краще замінити його випадковим рядком.');
 }
 
 await ensureStore();
@@ -80,7 +80,7 @@ const loginLimiter = rateLimit({
   limit: 10,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  message: { error: 'Слишком много попыток. Попробуйте позже.' }
+  message: { error: 'Забагато спроб. Спробуйте пізніше.' }
 });
 
 const allowedImageTypes = new Map([
@@ -100,7 +100,7 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
   fileFilter: (_req, file, callback) => {
     if (!allowedImageTypes.has(file.mimetype)) {
-      return callback(new Error('Разрешены только JPG, PNG и WEBP'));
+      return callback(new Error('Дозволено лише JPG, PNG та WEBP'));
     }
     callback(null, true);
   }
@@ -139,7 +139,7 @@ async function removeUploadedImage(imageUrl) {
   try {
     await fs.unlink(path.join(uploadsDir, filename));
   } catch (error) {
-    if (error.code !== 'ENOENT') console.error('Не удалось удалить фото:', error);
+    if (error.code !== 'ENOENT') console.error('Не вдалося видалити фото:', error);
   }
 }
 
@@ -165,7 +165,7 @@ app.get('/api/public', async (_req, res, next) => {
     const store = await readStore();
     const products = store.products
       .filter((product) => product.available)
-      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'ru'))
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'uk'))
       .map(publicProduct);
     res.json({ settings: store.settings, products });
   } catch (error) {
@@ -175,7 +175,7 @@ app.get('/api/public', async (_req, res, next) => {
 
 app.post('/api/auth/login', loginLimiter, (req, res) => {
   if (!verifyPassword(req.body?.password)) {
-    return res.status(401).json({ error: 'Неверный пароль' });
+    return res.status(401).json({ error: 'Неправильний пароль' });
   }
   setSessionCookie(res, createSessionToken());
   res.json({ ok: true });
@@ -203,7 +203,7 @@ app.post('/api/admin/products', requireAdmin, upload.single('image'), async (req
     const product = buildProduct(req.body);
     if (!product.name) {
       if (req.file) await fs.unlink(req.file.path).catch(() => {});
-      return res.status(400).json({ error: 'Укажите название товара' });
+      return res.status(400).json({ error: 'Вкажіть назву товару' });
     }
     if (req.file) product.imageUrl = `/uploads/${req.file.filename}`;
 
@@ -222,7 +222,7 @@ app.put('/api/admin/products/:id', requireAdmin, upload.single('image'), async (
   try {
     if (!cleanText(req.body.name, 80)) {
       if (req.file) await fs.unlink(req.file.path).catch(() => {});
-      return res.status(400).json({ error: 'Укажите название товара' });
+      return res.status(400).json({ error: 'Вкажіть назву товару' });
     }
 
     let updated = null;
@@ -245,7 +245,7 @@ app.put('/api/admin/products/:id', requireAdmin, upload.single('image'), async (
 
     if (!updated) {
       if (req.file) await fs.unlink(req.file.path).catch(() => {});
-      return res.status(404).json({ error: 'Товар не найден' });
+      return res.status(404).json({ error: 'Товар не знайдено' });
     }
     if (oldImage) await removeUploadedImage(oldImage);
     res.json(updated);
@@ -264,7 +264,7 @@ app.delete('/api/admin/products/:id', requireAdmin, async (req, res, next) => {
       }
       return store;
     });
-    if (!removed) return res.status(404).json({ error: 'Товар не найден' });
+    if (!removed) return res.status(404).json({ error: 'Товар не знайдено' });
     await removeUploadedImage(removed.imageUrl);
     res.json({ ok: true });
   } catch (error) {
@@ -309,15 +309,15 @@ if (process.env.NODE_ENV === 'production') {
 app.use((error, _req, res, _next) => {
   console.error(error);
   if (error instanceof multer.MulterError) {
-    return res.status(400).json({ error: 'Ошибка загрузки файла: максимум 5 МБ' });
+    return res.status(400).json({ error: 'Помилка завантаження файлу: максимум 5 МБ' });
   }
   if (error?.message?.includes('JPG')) {
     return res.status(400).json({ error: error.message });
   }
-  res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+  res.status(500).json({ error: 'Внутрішня помилка сервера' });
 });
 
 app.listen(port, '0.0.0.0', () => {
-  console.log(`Овощная лавка запущена на 0.0.0.0:${port}`);
-  console.log(`Постоянное хранилище: ${storageDir}`);
+  console.log(`Овочеву крамницю запущено на 0.0.0.0:${port}`);
+  console.log(`Постійне сховище: ${storageDir}`);
 });
